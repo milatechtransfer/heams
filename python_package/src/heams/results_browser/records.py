@@ -169,11 +169,12 @@ class RecordFile:
         self.close()
 
     def spans(self) -> Iterator[Span]:
-        """Non-blank lines; JSON escapes newlines, so they delimit records."""
+        """Yield non-blank, newline-terminated records, as the ledgers do."""
         position = 0
         while position < self.size:
-            newline = self.buffer.find(b"\n", position)
-            end = self.size if newline < 0 else newline
+            end = self.buffer.find(b"\n", position)
+            if end < 0:
+                break
             start = _NON_WHITESPACE.search(self.buffer, position, end)
             if start is not None:
                 yield Span(position, end)

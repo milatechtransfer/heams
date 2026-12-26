@@ -47,8 +47,8 @@ from heams.results_browser.traces import (
 RUNS_JSONL_FILENAME = "runs.jsonl"
 SUBMETRIC_CSV_FILENAME = "submetrics.csv"
 CACHE_DIRNAME = "_results_browser_cache"
-#: Bump when the cached summary shape changes so stale caches are rebuilt.
-_INDEX_VERSION = 4
+#: Bump when the indexed records or cached summary shape change.
+_INDEX_VERSION = 5
 _SKIP_DIR_PREFIX = "_"
 _SKIP_DIR_NAMES = frozenset({"workspace", "__pycache__"})
 _RUN_ID = re.compile(r"experiment_config\.((\d{8})-(\d{6})[^.]*)\.yaml$")
