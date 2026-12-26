@@ -25,6 +25,8 @@ whole `results/` folder; it is searched recursively:
   `run_status.json` (`complete`, `failed`, `incomplete` when the file is
   missing, e.g. a job that was still running, or `unknown` when it cannot be
   read); its sample count from the records in `runs.jsonl`.
+- The browser indexes a run or execution trace once its JSON line ends with a
+  newline. This matches the records that HEAMS keeps when resuming a run.
 - Scores are computed from `runs.jsonl` itself, so runs never processed by
   `heams generate-report` are included. When the run directory has a
   `submetrics.csv` (written at run level by `heams generate-report --detailed`),

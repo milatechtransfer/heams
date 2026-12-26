@@ -32,6 +32,28 @@ def test_trace_index_joins_runs_through_trace_id(traced: Path) -> None:
     assert traces["trace-a"]["events"] == 4
 
 
+def test_browser_waits_for_newlines_before_indexing_runs_and_traces(
+    traced: Path,
+) -> None:
+    experiment = "run/exp"
+    runs = traced / experiment / "runs.jsonl"
+    traces = traced / experiment / "execution_traces.jsonl"
+    # Both JSON objects parse, but neither ledger has finished its first line.
+    for path in (runs, traces):
+        path.write_bytes(path.read_bytes().splitlines()[0])
+
+    catalog = ResultsCatalog(traced)
+    assert catalog.experiment(experiment).recorded_samples == 0
+    assert not catalog.run_index(experiment).summaries
+    assert not catalog.trace_index(experiment)
+
+    for path in (runs, traces):
+        with path.open("ab") as stream:
+            stream.write(b"\n")
+    assert len(catalog.run_index(experiment).summaries) == 1
+    assert catalog.trace(experiment, 0)["trace_id"] == "trace-a"
+
+
 @pytest.mark.parametrize("large", [False, True])
 def test_trace_timeline_lists_every_event_in_order(
     traced: Path, monkeypatch: pytest.MonkeyPatch, large: bool
